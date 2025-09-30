@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+
+class UnitConverterScreen extends StatefulWidget {
+  const UnitConverterScreen({Key? key}) : super(key: key);
+
+  @override
+  _UnitConverterScreenState createState() => _UnitConverterScreenState();
+}
+
+class _UnitConverterScreenState extends State<UnitConverterScreen> {
+  final TextEditingController _controller = TextEditingController();
+  double? _convertedValue;
+  bool _isMetersToFeet = true;
+  String? _errorMessage;
+
+  void _convertUnits() {
+    setState(() {
+      _errorMessage = null; // Reset error message
+      final input = double.tryParse(_controller.text);
+      if (input != null) {
+        if (_isMetersToFeet) {
+          _convertedValue = input * 3.28084; // M -> Ft
+        } else {
+          _convertedValue = input / 3.28084; // Ft -> M
+        }
+        _isMetersToFeet = !_isMetersToFeet;
+      } else {
+        _errorMessage = 'Vui lòng nhập một số hợp lệ.';
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Chuyển đổi đơn vị đo')),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text(
+              'Nhập giá trị:',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            TextField(
+              controller: _controller,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                hintText: 'Nhập giá trị',
+                border: OutlineInputBorder(),
+                contentPadding: EdgeInsets.symmetric(horizontal: 10),
+              ),
+            ),
+            const SizedBox(height: 20),
+            if (_errorMessage != null)
+              Text(
+                _errorMessage!,
+                style: const TextStyle(color: Colors.red, fontSize: 16),
+              ),
+            const SizedBox(height: 10),
+            Text(
+              _convertedValue == null
+                  ? 'Kết quả sẽ hiển thị ở đây'
+                  : _isMetersToFeet
+                  ? 'Giá trị đổi sang feet là: ${_convertedValue!.toStringAsFixed(2)} ft'
+                  : 'Giá trị đổi sang mét là: ${_convertedValue!.toStringAsFixed(2)} m',
+              style: const TextStyle(fontSize: 18),
+            ),
+          ],
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _convertUnits,
+        child: const Icon(Icons.swap_horiz),
+      ),
+    );
+  }
+}
